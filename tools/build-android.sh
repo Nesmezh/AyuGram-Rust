@@ -15,9 +15,16 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/classes" "$WORK/dex" "$WORK/lib/arm64-v8a"
 cargo build --release -p ayu-android --target aarch64-linux-android
 cp target/aarch64-linux-android/release/libayu_android.so "$WORK/lib/arm64-v8a/"
-javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -d "$WORK/classes" android/src/org/ayugram/rust/preview/MainActivity.java
+# Keep the JDK's real Java 8 compiler API; android.jar contains runtime stubs.
+# D8 separately resolves Android APIs and emits DEX for minSdk 24.
+echo "Compiling Java Android adapter"
+javac -encoding UTF-8 --release 8 -classpath "$JAR" -d "$WORK/classes" android/src/org/ayugram/rust/preview/MainActivity.java
 jar cf "$WORK/classes.jar" -C "$WORK/classes" .
+test -f "$WORK/classes/org/ayugram/rust/preview/MainActivity.class"
+echo "Compiling DEX"
 "$TOOLS/d8" --release --min-api 24 --lib "$JAR" --output "$WORK/dex" "$WORK/classes.jar"
+test -s "$WORK/dex/classes.dex"
+echo "Packaging Android manifest"
 "$TOOLS/aapt2" link -I "$JAR" --manifest android/AndroidManifest.xml -o "$WORK/unsigned.apk"
 cp "$WORK/dex/classes.dex" "$WORK/classes.dex"
 # Optional original fonts for local builds; never committed or uploaded by CI.

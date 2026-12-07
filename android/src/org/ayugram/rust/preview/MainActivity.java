@@ -18,6 +18,7 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -68,10 +69,12 @@ public final class MainActivity extends Activity {
         scroll.setVerticalScrollBarEnabled(false);
         intro = new IntroView(this);
         scroll.addView(intro, new ScrollView.LayoutParams(-1, -2));
-        scroll.setOnApplyWindowInsetsListener((v, insets) -> {
-            v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
-                insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
-            return insets;
+        scroll.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                    insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+                return insets;
+            }
         });
         setContentView(scroll);
         scroll.requestApplyInsets();
@@ -131,13 +134,22 @@ public final class MainActivity extends Activity {
             start.setText("Start Messaging");
             start.setClickable(true);
             start.setFocusable(true);
-            start.setOnClickListener(v -> new AlertDialog.Builder(MainActivity.this)
-                .setMessage("Preview: Telegram authorization is not implemented.")
-                .setPositiveButton(android.R.string.ok, null).show());
+            start.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    new AlertDialog.Builder(MainActivity.this)
+                        .setMessage("Preview: Telegram authorization is not implemented.")
+                        .setPositiveButton(android.R.string.ok, null).show();
+                }
+            });
             theme = text(c, 15, Typeface.DEFAULT);
             theme.setClickable(true);
             theme.setFocusable(true);
-            theme.setOnClickListener(v -> { dark = !dark; applyTheme(); });
+            theme.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    dark = !dark;
+                    applyTheme();
+                }
+            });
             note = text(c, 12, Typeface.DEFAULT);
             note.setText("Preview • original animation not yet ported");
             dots = new View(c) {
