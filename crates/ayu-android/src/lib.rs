@@ -1,4 +1,4 @@
-//! Minimal stateless JNI bridge. No credentials or networking are accepted.
+//! Android JNI bridge for Rust layout and authorization.
 use ayu_core::{AppState, Screen};
 use std::ffi::c_void;
 
@@ -76,3 +76,5 @@ mod tests {
         assert_eq!(Java_org_ayugram_rust_preview_MainActivity_nativeInitialScreen(p, p), 0);
     }
 }
+
+mod auth;

@@ -11,3 +11,11 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 ayu-core = { path = "../ayu-core" }
 ayu-ui = { path = "../ayu-ui" }
+
+# Network stack lives in Rust; no Java HTTP client.
+grammers-client = { version = "=0.12.0", default-features = false }
+grammers-mtsender = "=0.12.0"
+grammers-session = { version = "=0.12.0", default-features = false }
+tokio = { version = "1", features = ["rt", "net", "time"] }
+jni = "0.21"
+serde_json = "1"
