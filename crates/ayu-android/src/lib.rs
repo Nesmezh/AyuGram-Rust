@@ -54,3 +54,24 @@ mod tests {
         assert_eq!(Java_org_ayugram_rust_preview_MainActivity_nativeInitialScreen(p, p), 0);
     }
 }
+
+#[no_mangle]
+pub extern "system" fn Java_org_ayugram_rust_preview_MainActivity_nativeMetric(
+    _env: *mut c_void, _class: *mut c_void,
+    width: i32, height: i32, density: i32, index: i32,
+) -> i32 {
+    ayu_ui::IntroLayout::new(width, height, density).metric(index)
+}
+#[no_mangle]
+pub extern "system" fn Java_org_ayugram_rust_preview_MainActivity_nativePage(
+    _env: *mut c_void, _class: *mut c_void,
+    page: i32, dx: i32, dy: i32, density: i32,
+) -> i32 {
+    ayu_ui::swipe_page(page, dx, dy, density)
+}
+#[no_mangle]
+pub extern "system" fn Java_org_ayugram_rust_preview_MainActivity_nativeColor(
+    _env: *mut c_void, _class: *mut c_void, dark: u8, slot: i32,
+) -> i32 {
+    ayu_ui::color(dark != 0, slot) as i32
+}

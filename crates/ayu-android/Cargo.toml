@@ -10,3 +10,4 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 ayu-core = { path = "../ayu-core" }
+ayu-ui = { path = "../ayu-ui" }

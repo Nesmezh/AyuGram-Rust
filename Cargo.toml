@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/ayu-theme", "crates/ayu-core", "crates/ayu-android"]
+members = ["crates/ayu-theme", "crates/ayu-core", "crates/ayu-android", "crates/ayu-ui"]
 resolver = "2"
 
 [workspace.package]

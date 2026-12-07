@@ -20,6 +20,14 @@ jar cf "$WORK/classes.jar" -C "$WORK/classes" .
 "$TOOLS/d8" --release --min-api 24 --lib "$JAR" --output "$WORK/dex" "$WORK/classes.jar"
 "$TOOLS/aapt2" link -I "$JAR" --manifest android/AndroidManifest.xml -o "$WORK/unsigned.apk"
 cp "$WORK/dex/classes.dex" "$WORK/classes.dex"
+# Optional original fonts for local builds; never committed or uploaded by CI.
+if [[ -d original-assets/assets/fonts && "${AYU_LOCAL_FONTS:-0}" == 1 ]]; then
+    mkdir -p "$WORK/assets/fonts"
+    for font in rregular.ttf rmedium.ttf; do
+        cp "original-assets/assets/fonts/$font" "$WORK/assets/fonts/"
+    done
+    (cd "$WORK" && zip -q -0 unsigned.apk assets/fonts/*.ttf)
+fi
 (cd "$WORK" && zip -q -0 unsigned.apk classes.dex lib/arm64-v8a/libayu_android.so)
 "$TOOLS/zipalign" -P 16 -f 4 "$WORK/unsigned.apk" "$WORK/aligned.apk"
 # Preview-only key. Supply a persistent key locally to enable upgrades.
@@ -30,9 +38,9 @@ if [[ -z "${AYU_KEYSTORE:-}" ]]; then
     AYU_KEY_ALIAS=preview
     keytool -genkeypair -keystore "$AYU_KEYSTORE" -storepass:env AYU_STORE_PASSWORD -keypass:env AYU_KEY_PASSWORD -alias "$AYU_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=AyuGram Rust Preview" -storetype JKS
 fi
-"$TOOLS/apksigner" sign --ks "$AYU_KEYSTORE" --ks-key-alias "${AYU_KEY_ALIAS:?}" --ks-pass env:AYU_STORE_PASSWORD --key-pass env:AYU_KEY_PASSWORD --out "$OUT/AyuGram-Rust-stage2-arm64.apk" "$WORK/aligned.apk"
-"$TOOLS/apksigner" verify --verbose "$OUT/AyuGram-Rust-stage2-arm64.apk"
-"$TOOLS/zipalign" -c -P 16 -v 4 "$OUT/AyuGram-Rust-stage2-arm64.apk"
-"$TOOLS/aapt2" dump badging "$OUT/AyuGram-Rust-stage2-arm64.apk"
-python3 tools/check-apk.py "$OUT/AyuGram-Rust-stage2-arm64.apk"
-(cd "$OUT" && sha256sum AyuGram-Rust-stage2-arm64.apk > SHA256SUMS)
+"$TOOLS/apksigner" sign --ks "$AYU_KEYSTORE" --ks-key-alias "${AYU_KEY_ALIAS:?}" --ks-pass env:AYU_STORE_PASSWORD --key-pass env:AYU_KEY_PASSWORD --out "$OUT/AyuGram-Rust-stage3-arm64.apk" "$WORK/aligned.apk"
+"$TOOLS/apksigner" verify --verbose "$OUT/AyuGram-Rust-stage3-arm64.apk"
+"$TOOLS/zipalign" -c -P 16 -v 4 "$OUT/AyuGram-Rust-stage3-arm64.apk"
+"$TOOLS/aapt2" dump badging "$OUT/AyuGram-Rust-stage3-arm64.apk"
+python3 tools/check-apk.py "$OUT/AyuGram-Rust-stage3-arm64.apk"
+(cd "$OUT" && sha256sum AyuGram-Rust-stage3-arm64.apk > SHA256SUMS)

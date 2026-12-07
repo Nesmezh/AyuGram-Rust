@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.ayugram.rust.preview" android:versionCode="2" android:versionName="0.1.0-stage2">
+    package="org.ayugram.rust.preview" android:versionCode="3" android:versionName="0.1.0-stage3">
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
     <application android:label="AyuGram Rust Preview" android:allowBackup="false"
         android:extractNativeLibs="false" android:theme="@android:style/Theme.Material.NoActionBar">

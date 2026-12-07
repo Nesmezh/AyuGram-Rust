@@ -28,15 +28,18 @@ jobs:
           components: clippy
       - run: cargo test --workspace --all-targets
       - run: cargo clippy --workspace --all-targets -- -D warnings
+      - uses: android-actions/setup-android@v3
       - name: Install Android SDK and NDK
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
+        run: |
+          command -v sdkmanager
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
       - name: Build and verify signed APK
         run: bash tools/build-android.sh
       - uses: actions/upload-artifact@v4
         with:
           name: arm64-preview
           path: |
-            target/android-apk/AyuGram-Rust-stage2-arm64.apk
+            target/android-apk/AyuGram-Rust-stage3-arm64.apk
             target/android-apk/SHA256SUMS
           if-no-files-found: error
   publish:
@@ -56,8 +59,8 @@ jobs:
         run: |
           cd dist
           sha256sum -c SHA256SUMS
-          gh release create "stage2-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+          gh release create "stage3-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "AyuGram Rust — Android preview" \
-            --notes "Diagnostic Rust/JNI shell only. No Telegram login or original UI. Ephemeral signing key; uninstall previous preview if necessary." \
-            AyuGram-Rust-stage2-arm64.apk SHA256SUMS
+            --notes "Partial welcome UI with Rust geometry and swipe logic. Original animations and Telegram login are not implemented. Ephemeral signing key; uninstall previous preview if necessary." \
+            AyuGram-Rust-stage3-arm64.apk SHA256SUMS
