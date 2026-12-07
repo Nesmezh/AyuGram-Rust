@@ -28,8 +28,6 @@ jobs:
           components: clippy
       - run: cargo test --workspace --all-targets
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      # Use the same modern SDK setup as the successful RazerFight pipeline.
-      # Never request the retired Android SDK "tools" package.
       - uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools'
@@ -41,89 +39,14 @@ jobs:
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK missing}}"
           command -v sdkmanager
           sdkmanager --version
-          missing=()
-          [[ -f "$sdk/platforms/android-36/android.jar" ]] || missing+=("platforms;android-36")
-          for tool in aapt2 d8 zipalign apksigner; do
-            if [[ ! -x "$sdk/build-tools/36.0.0/$tool" ]]; then
-              missing+=("build-tools;36.0.0")
-              break
-            fi
-          done
-          ndk="$sdk/ndk/27.2.12479018"
-          if [[ ! -f "$ndk/source.properties" || ! -x "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang" ]] || ! grep -Eq '^Pkg.Revision[[:space:]]*=[[:space:]]*27\.2\.12479018[[:space:]]*
-      - name: Build and verify signed APK
-        run: bash tools/build-android.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: arm64-preview
-          path: |
-            target/android-apk/AyuGram-Rust-stage3-arm64.apk
-            target/android-apk/SHA256SUMS
-          if-no-files-found: error
-  publish:
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: arm64-preview
-          path: dist
-      - name: Publish preview to Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cd dist
-          sha256sum -c SHA256SUMS
-          gh release create "stage3-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "AyuGram Rust — Android preview" \
-            --notes "Partial welcome UI with Rust geometry and swipe logic. Original animations and Telegram login are not implemented. Ephemeral signing key; uninstall previous preview if necessary." \
-            AyuGram-Rust-stage3-arm64.apk SHA256SUMS
- "$ndk/source.properties"; then
-            missing+=("ndk;27.2.12479018")
-          fi
-          if (( ${#missing[@]} )); then sdkmanager --sdk_root="$sdk" "${missing[@]}"; fi
+          sdkmanager --sdk_root="$sdk" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
           test -f "$sdk/platforms/android-36/android.jar"
           for tool in aapt2 d8 zipalign apksigner; do
             test -x "$sdk/build-tools/36.0.0/$tool"
           done
+          ndk="$sdk/ndk/27.2.12479018"
           test -x "$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
-          grep -E '^Pkg.Revision[[:space:]]*=[[:space:]]*27\.2\.12479018[[:space:]]*
-      - name: Build and verify signed APK
-        run: bash tools/build-android.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: arm64-preview
-          path: |
-            target/android-apk/AyuGram-Rust-stage3-arm64.apk
-            target/android-apk/SHA256SUMS
-          if-no-files-found: error
-  publish:
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: arm64-preview
-          path: dist
-      - name: Publish preview to Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cd dist
-          sha256sum -c SHA256SUMS
-          gh release create "stage3-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "AyuGram Rust — Android preview" \
-            --notes "Partial welcome UI with Rust geometry and swipe logic. Original animations and Telegram login are not implemented. Ephemeral signing key; uninstall previous preview if necessary." \
-            AyuGram-Rust-stage3-arm64.apk SHA256SUMS
- "$ndk/source.properties"
+          grep -E '^Pkg.Revision[[:space:]]*=[[:space:]]*27\.2\.12479018[[:space:]]*$' "$ndk/source.properties"
           echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
       - name: Validate build script syntax
