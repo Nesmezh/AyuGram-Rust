@@ -1,0 +1,4 @@
+/target/
+/original-assets/
+*.apk
+__pycache__/

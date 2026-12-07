@@ -1,0 +1,14 @@
+[workspace]
+members = ["crates/ayu-theme", "crates/ayu-core"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-only"
+rust-version = "1.85"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
